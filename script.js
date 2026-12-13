@@ -561,17 +561,15 @@ else if(remainMinutes <= 30){
             </select>
         </td>
 
-        <td>
+                <td class="peopleCell">
           <input type="number"
             value="${order.people}"
-            onchange="updateField('${id}','people',this.value)"
-            style="width:50px;">
-          名
+            onchange="updateField('${id}','people',this.value)">名
         </td>
 
-        <td>
+        <td class="tableCell">
           <input type="text"
-            value="${order.table}"
+            value="${escapeLOText(order.table)}"
             onchange="updateField('${id}','table',this.value)">
         </td>
 
