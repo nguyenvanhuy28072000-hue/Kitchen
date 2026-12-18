@@ -775,6 +775,17 @@ function saveTimeEdit(id){
 
     button.disabled = true;
 
+    document.getElementById(
+
+    "cancelTime-" + id
+
+).disabled = true;
+
+document.getElementById(
+
+    "time-" + id
+
+).disabled = true;
     window.db.collection("orders")
     .doc(id)
     .update({
@@ -792,6 +803,14 @@ function saveTimeEdit(id){
     .catch(function(error){
 
         button.disabled = false;
+
+document.getElementById(
+    "cancelTime-" + id
+).disabled = false;
+
+document.getElementById(
+    "time-" + id
+).disabled = false;
 
         console.error(error);
         alert("時間の変更に失敗しました");
