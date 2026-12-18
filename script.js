@@ -756,36 +756,37 @@ function startTimeEdit(id){
 
 
 // 時間変更を確定
+// 時間変更を確定
 function saveTimeEdit(id){
 
     if(editingTimeId !== id) return;
 
-    const time = document.getElementById(
+    const input = document.getElementById(
         "time-" + id
-    ).value;
+    );
+
+    const button = document.getElementById(
+        "saveTime-" + id
+    );
+
+    const cancelButton = document.getElementById(
+        "cancelTime-" + id
+    );
+
+    const time = input.value;
 
     if(!time){
         alert("時間を入力してください");
         return;
     }
 
-    const button = document.getElementById(
-        "saveTime-" + id
-    );
-
+    // 保存中は操作できないようにする
     button.disabled = true;
+    cancelButton.disabled = true;
+    input.disabled = true;
 
-    document.getElementById(
+    button.textContent = "保存中";
 
-    "cancelTime-" + id
-
-).disabled = true;
-
-document.getElementById(
-
-    "time-" + id
-
-).disabled = true;
     window.db.collection("orders")
     .doc(id)
     .update({
@@ -803,22 +804,18 @@ document.getElementById(
     .catch(function(error){
 
         button.disabled = false;
+        cancelButton.disabled = false;
+        input.disabled = false;
 
-document.getElementById(
-    "cancelTime-" + id
-).disabled = false;
-
-document.getElementById(
-    "time-" + id
-).disabled = false;
+        button.textContent = "確定";
 
         console.error(error);
         alert("時間の変更に失敗しました");
 
-    });
+    }); 
 }
 
-
+ 
 // 時間編集を取り消す
 function cancelTimeEdit(){
 
