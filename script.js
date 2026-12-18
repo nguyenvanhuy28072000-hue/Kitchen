@@ -1,5 +1,7 @@
 let latestSnapshot = null;
- 
+// 時間編集中の注文ID
+let editingTimeId = null;
+
 let courseData = {};
 let courseDuration = {};
 
@@ -410,6 +412,10 @@ function addCourse() {
 //⑤ 注文表示
 //画面表示担当。
 function renderOrders(snapshot) {
+
+  // 時間編集中は画面を再描画しない
+  if(editingTimeId !== null) return;
+
   const body = document.getElementById("courseBody");
   body.innerHTML =　"";
 
@@ -550,10 +556,26 @@ else if(remainMinutes <= 30){
         </td>
 
         <td>
-          <input type="time"
-            value="${order.time}"
-            onchange="updateField('${id}','time',this.value)">
-        </td>
+  <input type="time"
+    id="time-${id}"
+    value="${order.time}"
+    onfocus="startTimeEdit('${id}')">
+
+  <button
+    id="saveTime-${id}"
+    class="timeSaveButton"
+    style="display:none;"
+    onclick="saveTimeEdit('${id}')">
+    確定
+  </button>
+
+  <button
+    id="cancelTime-${id}"
+    style="display:none;"
+    onclick="cancelTimeEdit()">
+    取消
+  </button>
+</td>
 
         <td>
           <select onchange="updateCourse('${id}',this.value)">
@@ -707,6 +729,90 @@ if(order.extraDishes){
 }
 
 //⑭ 更新処理
+// 時間編集開始
+function startTimeEdit(id){
+
+    if(editingTimeId !== null &&
+       editingTimeId !== id){
+
+        document.getElementById(
+            "time-" + id
+        ).blur();
+
+        alert("先に編集中の時間を確定してください");
+        return;
+    }
+
+    editingTimeId = id;
+
+    document.getElementById(
+        "saveTime-" + id
+    ).style.display = "inline-block";
+
+    document.getElementById(
+        "cancelTime-" + id
+    ).style.display = "inline-block";
+}
+
+
+// 時間変更を確定
+function saveTimeEdit(id){
+
+    if(editingTimeId !== id) return;
+
+    const time = document.getElementById(
+        "time-" + id
+    ).value;
+
+    if(!time){
+        alert("時間を入力してください");
+        return;
+    }
+
+    const button = document.getElementById(
+        "saveTime-" + id
+    );
+
+    button.disabled = true;
+
+    window.db.collection("orders")
+    .doc(id)
+    .update({
+        time: time
+    })
+    .then(function(){
+
+        editingTimeId = null;
+
+        if(latestSnapshot){
+            renderOrders(latestSnapshot);
+        }
+
+    })
+    .catch(function(error){
+
+        button.disabled = false;
+
+        console.error(error);
+        alert("時間の変更に失敗しました");
+
+    });
+}
+
+
+// 時間編集を取り消す
+function cancelTimeEdit(){
+
+    editingTimeId = null;
+
+    if(latestSnapshot){
+        renderOrders(latestSnapshot);
+    }
+}
+
+window.startTimeEdit = startTimeEdit;
+window.saveTimeEdit = saveTimeEdit;
+window.cancelTimeEdit = cancelTimeEdit;
    function updateField(orderId, field, value) {
   const ref = window.db.collection("orders").doc(orderId);
 
