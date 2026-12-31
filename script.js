@@ -1,4 +1,4 @@
-let latestSnapshot = null;
+let latestSnapshot = null; 
 // 時間編集中の注文ID
 let editingTimeId = null;
 
