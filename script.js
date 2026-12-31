@@ -409,6 +409,77 @@ function addCourse() {
     document.getElementById("tableNo").value = "";
 }
 
+// 料理別合計を計算・表示する
+function renderDishSummary(snapshot){
+
+    const totals = Object.create(null);
+
+    snapshot.forEach(function(doc){
+
+        const order = doc.data();
+
+        const people = Number(order.people) || 0;
+
+        const dishes = order.dishes || [];
+
+        const extraDishes = order.extraDishes || [];
+
+        const allDishes = dishes.concat(extraDishes);
+
+        allDishes.forEach(function(dish){
+
+            const name = dish.name;
+
+            if(!name) return;
+
+            if(!totals[name]){
+                totals[name] = 0;
+            }
+
+            totals[name] += people;
+
+        });
+
+    });
+
+    const head = document.getElementById(
+        "dishSummaryHead"
+    );
+
+    const body = document.getElementById(
+        "dishSummaryBody"
+    );
+
+    const names = Object.keys(totals);
+
+    if(names.length === 0){
+
+        head.innerHTML = "";
+
+        body.innerHTML =
+            "<tr><td>注文がありません</td></tr>";
+
+        return;
+    }
+
+    let headHtml = "<tr><th>料理</th>";
+
+    let bodyHtml = "<tr><td>合計</td>";
+
+    names.forEach(function(name){
+
+        headHtml +=
+            "<th>" + escapeLOText(name) + "</th>";
+
+        bodyHtml +=
+            "<td>" + totals[name] + "</td>";
+
+    });
+
+    head.innerHTML = headHtml + "</tr>";
+
+    body.innerHTML = bodyHtml + "</tr>";
+}
 //⑤ 注文表示
 //画面表示担当。
 function renderOrders(snapshot) {
@@ -1188,10 +1259,14 @@ firebase.auth().onAuthStateChanged(user => {
         window.db.collection("orders")
         .where("userId","==",user.uid)
         .onSnapshot(snapshot=>{
-            
-            latestSnapshot = snapshot;
-            renderOrders(snapshot);
-        });
+
+    latestSnapshot = snapshot;
+    renderOrders(snapshot);
+
+    // 料理別合計を更新
+    renderDishSummary(snapshot);
+
+});
         window.db.collection("completedOrders")
         .where("userId","==",user.uid)
         .onSnapshot(snapshot=>{
